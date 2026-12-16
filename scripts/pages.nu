@@ -1,10 +1,24 @@
+const ARCHIVE = "rojo-schema-x86_64-unknown-linux-gnu.tar.xz"
+
 const ARTIFACTS = [
     project.schema.json
     model.schema.json
 ]
 
 def main []: nothing -> nothing {
-    rojo-schema generate
+    let directory = $env.RUNNER_TEMP | path join rojo-schema
+    let archive = $directory | path join $ARCHIVE
+
+    gh release download $env.RELEASE_TAG --pattern $ARCHIVE --pattern $"($ARCHIVE).sha256" --dir $directory
+
+    let expected = open --raw $"($archive).sha256" | parse "{digest} {name}" | get --optional 0.digest
+
+    if (open --raw $archive | hash sha256) != $expected {
+        error make $"checksum mismatch: ($archive)"
+    }
+
+    tar --extract --file $archive --directory $directory --strip-components=1
+    ^($directory | path join rojo-schema) generate
 
     let files = $ARTIFACTS | each {|name|
         let path = [dist $name] | path join
@@ -25,24 +39,4 @@ def main []: nothing -> nothing {
     for file in $files {
         cp $file site/latest
     }
-}
-
-def "main resolve" []: nothing -> nothing {
-    let releases = gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName | from json
-
-    if ($releases | is-empty) {
-        "No published stable release; skipping Pages.\n" | save --append $env.GITHUB_STEP_SUMMARY
-
-        return
-    }
-
-    let latest = gh release view --json tagName | from json | get tagName
-
-    if ($env.REQUESTED_RELEASE | is-not-empty) and $env.REQUESTED_RELEASE != $latest {
-        "Requested release is not the latest stable release; skipping Pages.\n" | save --append $env.GITHUB_STEP_SUMMARY
-
-        return
-    }
-
-    $"tag=($latest)\n" | save --append $env.GITHUB_OUTPUT
 }

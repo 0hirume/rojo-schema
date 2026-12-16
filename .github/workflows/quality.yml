@@ -2,20 +2,37 @@ name: quality
 
 on:
   pull_request:
+    paths:
+      - .github/workflows/quality.yml
+      - Cargo.lock
+      - Cargo.toml
+      - clippy.toml
+      - deprecations.toml
+      - src/**
+      - tests/**
   push:
     branches:
       - main
+    paths:
+      - .github/workflows/quality.yml
+      - Cargo.lock
+      - Cargo.toml
+      - clippy.toml
+      - deprecations.toml
+      - src/**
+      - tests/**
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: quality-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: check Rust
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
       ROJO_SCHEMA_ROJO: ${{ github.workspace }}/sources/rojo
@@ -23,19 +40,19 @@ jobs:
       ROJO_SCHEMA_TRACKER: ${{ github.workspace }}/sources/tracker
     steps:
       - name: check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: check out Rojo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: rojo-rbx/rojo
           path: sources/rojo
           persist-credentials: false
 
       - name: check out documentation
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Roblox/creator-docs
           path: sources/docs
@@ -43,7 +60,7 @@ jobs:
           persist-credentials: false
 
       - name: check out Client Tracker
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MaximumADHD/Roblox-Client-Tracker
           ref: roblox
