@@ -10,7 +10,6 @@ use super::{
 };
 
 /// Parse command-line arguments and execute the requested compilation operation.
-#[must_use]
 pub fn run() -> ExitCode {
     let arguments = Arguments::parse();
     let result = output::initialize(arguments.debug).and_then(|()| execute(arguments));
