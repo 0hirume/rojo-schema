@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.3](https://github.com/0hirume/rojo-schema/compare/v0.1.2...v0.1.3) - 2026-12-16
+
+### Fixed
+
+- *(deps)* update Cargo dependencies to latest
+- remove redundant must_use on run
+- *(deps)* update rbx_types and rbx_reflection for AssetContentMap
+
+### Other
+
+- *(deps)* update jdx/mise-action to v5.6.2
+- call Pages from releases and pin workflow tooling
+- split version tagging and pull request preparation
+- add Dependabot for Cargo and GitHub Actions
+- *(deps)* update cargo-dist to 0.34.0
+
 ## [0.1.2](https://github.com/0hirume/rojo-schema/compare/v0.1.1...v0.1.2) - 2026-10-28
 
 ### Fixed
